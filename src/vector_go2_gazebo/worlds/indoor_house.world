@@ -1,0 +1,589 @@
+<?xml version="1.0"?>
+<sdf version="1.6">
+  <world name="indoor_house">
+
+    <!-- Physics -->
+    <physics name="default_physics" default="true" type="ode">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+      <real_time_update_rate>1000</real_time_update_rate>
+      <ode>
+        <solver>
+          <type>quick</type>
+          <iters>50</iters>
+          <sor>1.3</sor>
+        </solver>
+        <constraints>
+          <cfm>0.0</cfm>
+          <erp>0.2</erp>
+          <contact_max_correcting_vel>100.0</contact_max_correcting_vel>
+          <contact_surface_layer>0.001</contact_surface_layer>
+        </constraints>
+      </ode>
+    </physics>
+
+    <!-- Plugins -->
+    <plugin name="gazebo_ros_state" filename="libgazebo_ros_state.so">
+      <ros>
+        <namespace>/gazebo</namespace>
+      </ros>
+      <update_rate>1.0</update_rate>
+    </plugin>
+
+    <!-- Lighting -->
+    <light name="sun" type="directional">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.9 0.9 0.9 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.5 0.1 -0.9</direction>
+    </light>
+
+    <light name="ambient_light" type="ambient">
+      <diffuse>0.4 0.4 0.4 1</diffuse>
+      <specular>0.1 0.1 0.1 1</specular>
+    </light>
+
+    <!-- Ground plane / floor -->
+    <model name="ground_plane">
+      <static>true</static>
+      <pose>10 7 0 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box><size>24 18 0.02</size></box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode><mu>1.0</mu><mu2>1.0</mu2></ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box><size>24 18 0.02</size></box>
+          </geometry>
+          <material>
+            <ambient>0.85 0.82 0.78 1</ambient>
+            <diffuse>0.85 0.82 0.78 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ===== OUTER WALLS ===== -->
+    <!-- South outer wall (y=0): x=0 to x=20, 20m long -->
+    <model name="wall_south_outer">
+      <static>true</static>
+      <pose>10 0.075 1.25 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>20.0 0.15 2.5</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>20.0 0.15 2.5</size></box></geometry>
+          <material><ambient>0.8 0.8 0.8 1</ambient><diffuse>0.8 0.8 0.8 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- North outer wall (y=14): x=0 to x=20, 20m long -->
+    <model name="wall_north_outer">
+      <static>true</static>
+      <pose>10 13.925 1.25 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>20.0 0.15 2.5</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>20.0 0.15 2.5</size></box></geometry>
+          <material><ambient>0.8 0.8 0.8 1</ambient><diffuse>0.8 0.8 0.8 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- West outer wall (x=0): y=0 to y=14, 14m long -->
+    <model name="wall_west_outer">
+      <static>true</static>
+      <pose>0.075 7 1.25 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>0.15 14.0 2.5</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.15 14.0 2.5</size></box></geometry>
+          <material><ambient>0.8 0.8 0.8 1</ambient><diffuse>0.8 0.8 0.8 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- East outer wall (x=20): y=0 to y=14, 14m long -->
+    <model name="wall_east_outer">
+      <static>true</static>
+      <pose>19.925 7 1.25 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>0.15 14.0 2.5</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.15 14.0 2.5</size></box></geometry>
+          <material><ambient>0.8 0.8 0.8 1</ambient><diffuse>0.8 0.8 0.8 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ===== INNER WALLS — VERTICAL DIVIDERS (x-direction) ===== -->
+    <!-- Wall between Living Room and Dining Room: x=8, y=0 to y=5 -->
+    <model name="wall_living_dining">
+      <static>true</static>
+      <pose>8 2.5 1.25 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>0.15 5.0 2.5</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.15 5.0 2.5</size></box></geometry>
+          <material><ambient>0.75 0.75 0.75 1</ambient><diffuse>0.75 0.75 0.75 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Wall between Dining Room and Kitchen: x=14, y=0 to y=5 -->
+    <model name="wall_dining_kitchen">
+      <static>true</static>
+      <pose>14 2.5 1.25 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>0.15 5.0 2.5</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.15 5.0 2.5</size></box></geometry>
+          <material><ambient>0.75 0.75 0.75 1</ambient><diffuse>0.75 0.75 0.75 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Wall between Master and Guest bedroom: x=8, y=8 to y=14 -->
+    <model name="wall_master_guest">
+      <static>true</static>
+      <pose>8 11 1.25 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>0.15 6.0 2.5</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.15 6.0 2.5</size></box></geometry>
+          <material><ambient>0.75 0.75 0.75 1</ambient><diffuse>0.75 0.75 0.75 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Wall between Guest bedroom and Bathroom/Study: x=14, y=8 to y=14 -->
+    <model name="wall_guest_study">
+      <static>true</static>
+      <pose>14 11 1.25 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>0.15 6.0 2.5</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.15 6.0 2.5</size></box></geometry>
+          <material><ambient>0.75 0.75 0.75 1</ambient><diffuse>0.75 0.75 0.75 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ===== HALLWAY WALLS — South hallway boundary (y=5, with door gaps) ===== -->
+    <!-- Door width: 0.9m. Doors centered on room midpoints (x=4, x=11, x=17) -->
+
+    <!-- South hallway wall: Living Room side (x=0 to x=3.55) -->
+    <model name="wall_hallway_s_living_west">
+      <static>true</static>
+      <pose>1.775 5.075 1.25 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>3.55 0.15 2.5</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>3.55 0.15 2.5</size></box></geometry>
+          <material><ambient>0.75 0.75 0.75 1</ambient><diffuse>0.75 0.75 0.75 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Door gap at x=3.55 to x=4.45 (Living room door, centered at x=4.0) -->
+
+    <!-- South hallway wall: Living Room / Dining side (x=4.45 to x=8) -->
+    <model name="wall_hallway_s_living_east">
+      <static>true</static>
+      <pose>6.225 5.075 1.25 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>3.55 0.15 2.5</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>3.55 0.15 2.5</size></box></geometry>
+          <material><ambient>0.75 0.75 0.75 1</ambient><diffuse>0.75 0.75 0.75 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- South hallway wall: Dining Room west (x=8 to x=10.55) -->
+    <model name="wall_hallway_s_dining_west">
+      <static>true</static>
+      <pose>9.275 5.075 1.25 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>2.55 0.15 2.5</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>2.55 0.15 2.5</size></box></geometry>
+          <material><ambient>0.75 0.75 0.75 1</ambient><diffuse>0.75 0.75 0.75 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Door gap at x=10.55 to x=11.45 (Dining room door, centered at x=11.0) -->
+
+    <!-- South hallway wall: Dining Room east (x=11.45 to x=14) -->
+    <model name="wall_hallway_s_dining_east">
+      <static>true</static>
+      <pose>12.725 5.075 1.25 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>2.55 0.15 2.5</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>2.55 0.15 2.5</size></box></geometry>
+          <material><ambient>0.75 0.75 0.75 1</ambient><diffuse>0.75 0.75 0.75 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- South hallway wall: Kitchen west (x=14 to x=16.55) -->
+    <model name="wall_hallway_s_kitchen_west">
+      <static>true</static>
+      <pose>15.275 5.075 1.25 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>2.55 0.15 2.5</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>2.55 0.15 2.5</size></box></geometry>
+          <material><ambient>0.75 0.75 0.75 1</ambient><diffuse>0.75 0.75 0.75 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Door gap at x=16.55 to x=17.45 (Kitchen door, centered at x=17.0) -->
+
+    <!-- South hallway wall: Kitchen east (x=17.45 to x=20) -->
+    <model name="wall_hallway_s_kitchen_east">
+      <static>true</static>
+      <pose>18.725 5.075 1.25 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>2.55 0.15 2.5</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>2.55 0.15 2.5</size></box></geometry>
+          <material><ambient>0.75 0.75 0.75 1</ambient><diffuse>0.75 0.75 0.75 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ===== HALLWAY WALLS — North hallway boundary (y=8, with door gaps) ===== -->
+    <!-- Master Bedroom door centered at x=4.0, Guest at x=11.0, Study at x=17.0 -->
+
+    <!-- North hallway wall: Master west (x=0 to x=3.55) -->
+    <model name="wall_hallway_n_master_west">
+      <static>true</static>
+      <pose>1.775 7.925 1.25 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>3.55 0.15 2.5</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>3.55 0.15 2.5</size></box></geometry>
+          <material><ambient>0.75 0.75 0.75 1</ambient><diffuse>0.75 0.75 0.75 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Door gap at x=3.55 to x=4.45 -->
+
+    <!-- North hallway wall: Master east (x=4.45 to x=8) -->
+    <model name="wall_hallway_n_master_east">
+      <static>true</static>
+      <pose>6.225 7.925 1.25 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>3.55 0.15 2.5</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>3.55 0.15 2.5</size></box></geometry>
+          <material><ambient>0.75 0.75 0.75 1</ambient><diffuse>0.75 0.75 0.75 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- North hallway wall: Guest west (x=8 to x=10.55) -->
+    <model name="wall_hallway_n_guest_west">
+      <static>true</static>
+      <pose>9.275 7.925 1.25 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>2.55 0.15 2.5</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>2.55 0.15 2.5</size></box></geometry>
+          <material><ambient>0.75 0.75 0.75 1</ambient><diffuse>0.75 0.75 0.75 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Door gap at x=10.55 to x=11.45 -->
+
+    <!-- North hallway wall: Guest east (x=11.45 to x=14) -->
+    <model name="wall_hallway_n_guest_east">
+      <static>true</static>
+      <pose>12.725 7.925 1.25 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>2.55 0.15 2.5</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>2.55 0.15 2.5</size></box></geometry>
+          <material><ambient>0.75 0.75 0.75 1</ambient><diffuse>0.75 0.75 0.75 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- North hallway wall: Study west (x=14 to x=16.55) -->
+    <model name="wall_hallway_n_study_west">
+      <static>true</static>
+      <pose>15.275 7.925 1.25 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>2.55 0.15 2.5</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>2.55 0.15 2.5</size></box></geometry>
+          <material><ambient>0.75 0.75 0.75 1</ambient><diffuse>0.75 0.75 0.75 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Door gap at x=16.55 to x=17.45 -->
+
+    <!-- North hallway wall: Study east (x=17.45 to x=20) -->
+    <model name="wall_hallway_n_study_east">
+      <static>true</static>
+      <pose>18.725 7.925 1.25 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>2.55 0.15 2.5</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>2.55 0.15 2.5</size></box></geometry>
+          <material><ambient>0.75 0.75 0.75 1</ambient><diffuse>0.75 0.75 0.75 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Door lintel above gaps (maintains wall continuity at top, 0.5m above door) -->
+    <!-- South hallway lintels -->
+    <model name="lintel_s_living">
+      <static>true</static>
+      <pose>4.0 5.075 2.25 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>0.9 0.15 0.5</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.9 0.15 0.5</size></box></geometry>
+          <material><ambient>0.75 0.75 0.75 1</ambient><diffuse>0.75 0.75 0.75 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="lintel_s_dining">
+      <static>true</static>
+      <pose>11.0 5.075 2.25 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>0.9 0.15 0.5</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.9 0.15 0.5</size></box></geometry>
+          <material><ambient>0.75 0.75 0.75 1</ambient><diffuse>0.75 0.75 0.75 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="lintel_s_kitchen">
+      <static>true</static>
+      <pose>17.0 5.075 2.25 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>0.9 0.15 0.5</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.9 0.15 0.5</size></box></geometry>
+          <material><ambient>0.75 0.75 0.75 1</ambient><diffuse>0.75 0.75 0.75 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- North hallway lintels -->
+    <model name="lintel_n_master">
+      <static>true</static>
+      <pose>4.0 7.925 2.25 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>0.9 0.15 0.5</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.9 0.15 0.5</size></box></geometry>
+          <material><ambient>0.75 0.75 0.75 1</ambient><diffuse>0.75 0.75 0.75 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="lintel_n_guest">
+      <static>true</static>
+      <pose>11.0 7.925 2.25 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>0.9 0.15 0.5</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.9 0.15 0.5</size></box></geometry>
+          <material><ambient>0.75 0.75 0.75 1</ambient><diffuse>0.75 0.75 0.75 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="lintel_n_study">
+      <static>true</static>
+      <pose>17.0 7.925 2.25 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>0.9 0.15 0.5</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.9 0.15 0.5</size></box></geometry>
+          <material><ambient>0.75 0.75 0.75 1</ambient><diffuse>0.75 0.75 0.75 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ===== FURNITURE ===== -->
+
+    <!-- Living Room sofa (2.0x0.8x0.6m) at (2.0, 1.0) -->
+    <model name="sofa">
+      <static>true</static>
+      <pose>2.0 1.0 0.3 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>2.0 0.8 0.6</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>2.0 0.8 0.6</size></box></geometry>
+          <material><ambient>0.4 0.3 0.6 1</ambient><diffuse>0.4 0.3 0.6 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Living Room coffee table (1.0x0.5x0.4m) at (4.0, 2.0) -->
+    <model name="coffee_table">
+      <static>true</static>
+      <pose>4.0 2.0 0.2 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>1.0 0.5 0.4</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>1.0 0.5 0.4</size></box></geometry>
+          <material><ambient>0.5 0.35 0.2 1</ambient><diffuse>0.5 0.35 0.2 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Dining Room table (1.5x0.9x0.75m) at (11.0, 2.5) -->
+    <model name="dining_table">
+      <static>true</static>
+      <pose>11.0 2.5 0.375 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>1.5 0.9 0.75</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>1.5 0.9 0.75</size></box></geometry>
+          <material><ambient>0.45 0.3 0.15 1</ambient><diffuse>0.45 0.3 0.15 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Kitchen counter (2.0x0.6x0.9m) at (16.0, 1.0) -->
+    <model name="kitchen_counter">
+      <static>true</static>
+      <pose>16.0 0.5 0.45 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>2.0 0.6 0.9</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>2.0 0.6 0.9</size></box></geometry>
+          <material><ambient>0.8 0.8 0.75 1</ambient><diffuse>0.8 0.8 0.75 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Kitchen island (1.2x0.8x0.85m) at (17.0, 3.5) -->
+    <model name="kitchen_island">
+      <static>true</static>
+      <pose>17.0 3.5 0.425 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>1.2 0.8 0.85</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>1.2 0.8 0.85</size></box></geometry>
+          <material><ambient>0.75 0.75 0.7 1</ambient><diffuse>0.75 0.75 0.7 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Master Bedroom bed (2.0x1.5x0.5m) at (4.0, 12.0) -->
+    <model name="master_bed">
+      <static>true</static>
+      <pose>4.0 12.0 0.25 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>2.0 1.5 0.5</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>2.0 1.5 0.5</size></box></geometry>
+          <material><ambient>0.7 0.6 0.5 1</ambient><diffuse>0.7 0.6 0.5 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Guest Bedroom bed (1.8x1.2x0.5m) at (11.0, 12.0) -->
+    <model name="guest_bed">
+      <static>true</static>
+      <pose>11.0 12.0 0.25 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>1.8 1.2 0.5</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>1.8 1.2 0.5</size></box></geometry>
+          <material><ambient>0.6 0.65 0.7 1</ambient><diffuse>0.6 0.65 0.7 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+  </world>
+</sdf>
